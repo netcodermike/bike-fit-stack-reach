@@ -1,0 +1,23 @@
+{
+  "command": [
+    "dotnet",
+    "bin/Debug/net8.0/App.dll"
+  ],
+  "expected": {
+    "closest": "Long",
+    "setups": [
+      {
+        "name": "Long",
+        "reach": 490,
+        "stack": 620,
+        "error": 0
+      },
+      {
+        "name": "Short",
+        "reach": 470,
+        "stack": 620,
+        "error": 20
+      }
+    ]
+  }
+}
