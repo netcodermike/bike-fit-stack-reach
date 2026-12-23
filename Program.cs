@@ -4,6 +4,7 @@ try
 {
     if (args.Length != 1) throw new ArgumentException("Pass one JSON input file");
     using var data = JsonDocument.Parse(File.ReadAllText(args[0]));
+    CheckFields(data.RootElement);
     Console.WriteLine(JsonSerializer.Serialize(Analyze(data.RootElement)));
     return 0;
 }
@@ -13,6 +14,23 @@ catch (Exception error) when (error is IOException or JsonException or FormatExc
 {
     Console.Error.WriteLine(error.Message);
     return 2;
+}
+
+static void CheckFields(JsonElement node)
+{
+    if (node.ValueKind == JsonValueKind.Array)
+    {
+        foreach (var item in node.EnumerateArray()) CheckFields(item);
+    }
+    else if (node.ValueKind == JsonValueKind.Object)
+    {
+        var keys = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var field in node.EnumerateObject())
+        {
+            if (!keys.Add(field.Name)) throw new ArgumentException($"Duplicate field: {field.Name}");
+            CheckFields(field.Value);
+        }
+    }
 }
 
 static object Analyze(JsonElement data)
@@ -44,7 +62,8 @@ static object Analyze(JsonElement data)
         setups.Add((name, reach, stack, error));
     }
     if (setups.Count == 0) throw new ArgumentException("Supply at least one setup");
-    return new { closest = setups.MinBy(setup => setup.Error).Name,
+    return new { offsets = setups.Select(s => new { name = s.Name, reach = Math.Round(s.Reach - target[0], 2), stack = Math.Round(s.Stack - target[1], 2) }),
+        closest = setups.MinBy(setup => setup.Error).Name,
         setups = setups.Select(setup => new { name = setup.Name, reach = Math.Round(setup.Reach, 2),
             stack = Math.Round(setup.Stack, 2), error = Math.Round(setup.Error, 2) }) };
 }

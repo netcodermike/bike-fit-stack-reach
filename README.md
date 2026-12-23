@@ -20,3 +20,9 @@ Use millimetres from the bottom bracket. Angles are measured from horizontal, po
 ## Verify
 
 Run `python check.py` with Python 3.11 or newer after the build step when applicable. The check verifies the bundled scenario and confirms that an invalid input returns an error.
+
+## Report field `offsets`
+
+Signed reach and stack offsets from target for each setup, rounded to two decimals. Positive means longer or higher.
+
+Every JSON object must have unique field names, including nested records.
